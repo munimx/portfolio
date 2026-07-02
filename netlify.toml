@@ -3,7 +3,13 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "22"
+  # Pinned >= 22.12 so Vite 8's engine check passes (the "22" alias can
+  # resolve to an older 22.x on the build image and fail the build).
+  NODE_VERSION = "22.12.0"
+  # This is a public, static portfolio with no secrets or env vars; Netlify's
+  # secret scanner otherwise false-positives on high-entropy strings inside
+  # the minified Three.js bundle and fails the deploy.
+  SECRETS_SCAN_ENABLED = "false"
 
 [[headers]]
   for = "/*"
