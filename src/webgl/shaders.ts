@@ -1,200 +1,188 @@
 /**
- * GLSL for the topographic terrain.
- *
- * Vertex: fBm (5 octaves of 3D simplex noise) displaces a flat plane into
- * rolling terrain; an interactive gaussian bump follows the cursor.
- * Fragment: draws anti-aliased topographic contour isolines (bold index
- * contours + finer intermediate contours), a faint elevation-banded fill
- * with derivative-based shading, a sweeping survey scan, and distance fog
- * that dissolves the far terrain into the page background.
+ * All GLSL for the Control Plane scene.
+ * Everything is unlit/emissive — zero lights, zero postprocessing.
+ * 5 draw calls total: backdrop, edges, glow sprites, nodes, packets.
  */
 
-// Ashima Arts / Stefan Gustavson 3D simplex noise — public domain.
-const simplex = /* glsl */ `
-vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x,289.0);}
-vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
-
-float snoise(vec3 v){
-  const vec2  C = vec2(1.0/6.0, 1.0/3.0);
-  const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
-  vec3 i  = floor(v + dot(v, C.yyy));
-  vec3 x0 = v - i + dot(i, C.xxx);
-  vec3 g = step(x0.yzx, x0.xyz);
-  vec3 l = 1.0 - g;
-  vec3 i1 = min(g.xyz, l.zxy);
-  vec3 i2 = max(g.xyz, l.zxy);
-  vec3 x1 = x0 - i1 + 1.0 * C.xxx;
-  vec3 x2 = x0 - i2 + 2.0 * C.xxx;
-  vec3 x3 = x0 - 1.0 + 3.0 * C.xxx;
-  i = mod(i, 289.0);
-  vec4 p = permute(permute(permute(
-             i.z + vec4(0.0, i1.z, i2.z, 1.0))
-           + i.y + vec4(0.0, i1.y, i2.y, 1.0))
-           + i.x + vec4(0.0, i1.x, i2.x, 1.0));
-  float n_ = 1.0/7.0;
-  vec3  ns = n_ * D.wyz - D.xzx;
-  vec4 j = p - 49.0 * floor(p * ns.z *ns.z);
-  vec4 x_ = floor(j * ns.z);
-  vec4 y_ = floor(j - 7.0 * x_);
-  vec4 x = x_ *ns.x + ns.yyyy;
-  vec4 y = y_ *ns.x + ns.yyyy;
-  vec4 h = 1.0 - abs(x) - abs(y);
-  vec4 b0 = vec4(x.xy, y.xy);
-  vec4 b1 = vec4(x.zw, y.zw);
-  vec4 s0 = floor(b0)*2.0 + 1.0;
-  vec4 s1 = floor(b1)*2.0 + 1.0;
-  vec4 sh = -step(h, vec4(0.0));
-  vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
-  vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
-  vec3 p0 = vec3(a0.xy, h.x);
-  vec3 p1 = vec3(a0.zw, h.y);
-  vec3 p2 = vec3(a1.xy, h.z);
-  vec3 p3 = vec3(a1.zw, h.w);
-  vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
-  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-  vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
-  m = m * m;
-  return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
-}
-`;
-
-export const terrainVertex = /* glsl */ `
-precision highp float;
-
-uniform float uTime;
-uniform float uFlow;
-uniform float uAmp;
-uniform float uFreq;
-uniform float uReveal;
-uniform vec2  uMouseWorld;
-uniform float uMouseStrength;
-
-varying float vHeight;
-varying vec3  vWorldPos;
-varying float vFogDepth;
-varying vec2  vObjXY;
-
-${simplex}
-
-float fbm(vec2 p){
-  float value = 0.0;
-  float amp = 0.5;
-  float freq = 1.0;
-  // slow vertical drift through the noise field keeps the surface alive
-  float z = uTime * 0.035;
-  for(int i = 0; i < 5; i++){
-    value += amp * snoise(vec3(p * freq, z));
-    freq *= 2.02;
-    amp  *= 0.5;
-    z    *= 1.7;
+export const backdropVertex = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    // Fullscreen triangle-ish quad straight in NDC — ignores camera entirely.
+    gl_Position = vec4(position.xy, 0.9999, 1.0);
   }
-  return value;
-}
-
-void main(){
-  vec3 pos = position;
-  vObjXY = pos.xy;
-
-  // object-space xy maps to the world ground plane (mesh is rotated flat)
-  vec2 samplePos = pos.xy * uFreq + vec2(0.0, uFlow);
-  float h = fbm(samplePos);
-
-  // gentle ridging emphasises peaks without spiking the valleys
-  h = mix(h, 1.0 - abs(h), 0.35);
-
-  float elevation = h * uAmp * uReveal;
-
-  // interactive swell that follows the cursor across the terrain
-  float d = distance(pos.xy, uMouseWorld);
-  elevation += exp(-d * d * 0.018) * uMouseStrength;
-
-  pos.z += elevation;
-
-  vHeight = elevation;
-
-  vec4 worldPos = modelMatrix * vec4(pos, 1.0);
-  vWorldPos = worldPos.xyz;
-
-  vec4 mvPos = viewMatrix * worldPos;
-  vFogDepth = -mvPos.z;
-
-  gl_Position = projectionMatrix * mvPos;
-}
 `;
 
-export const terrainFragment = /* glsl */ `
-precision highp float;
+export const backdropFragment = /* glsl */ `
+  precision highp float;
+  varying vec2 vUv;
+  uniform float uTime;
+  uniform vec3 uTop;
+  uniform vec3 uBottom;
 
-uniform vec3  uBg;
-uniform vec3  uContour;
-uniform vec3  uContourMinor;
-uniform vec3  uLow;
-uniform vec3  uHigh;
-uniform vec3  uAccent;
-uniform float uMajorSpacing;
-uniform float uMinorSpacing;
-uniform float uScanPos;
-uniform float uFogNear;
-uniform float uFogFar;
-uniform float uReveal;
-uniform float uOpacity;
-uniform vec2  uMouseWorld;
-uniform vec3  uCursorColor;
+  void main() {
+    vec3 col = mix(uBottom, uTop, vUv.y);
+    // Faint drafting-table grid, drifting slowly — printed, not glowing.
+    vec2 g = fract(vUv * vec2(90.0, 50.0) + vec2(0.0, uTime * 0.008));
+    float line = max(
+      smoothstep(0.97, 1.0, g.x),
+      smoothstep(0.97, 1.0, g.y)
+    );
+    col -= line * 0.022;
+    // Gentle vignette — aged paper, darker toward the edges.
+    float d = distance(vUv, vec2(0.5, 0.55));
+    col *= 1.0 - d * 0.09;
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
 
-varying float vHeight;
-varying vec3  vWorldPos;
-varying float vFogDepth;
-varying vec2  vObjXY;
+export const nodeVertex = /* glsl */ `
+  attribute vec3 aOffset;
+  attribute float aScale;
+  attribute float aActivity;
+  attribute vec3 aColor;
+  varying float vActivity;
+  varying vec3 vColor;
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
 
-// Anti-aliased contour line: returns ~1 on a line, ~0 between lines.
-float contour(float value, float spacing){
-  float f = value / spacing;
-  float distToLine = abs(fract(f - 0.5) - 0.5);
-  float w = fwidth(f);
-  return 1.0 - smoothstep(0.0, w * 1.6, distToLine);
-}
+  void main() {
+    vActivity = aActivity;
+    vColor = aColor;
+    vec3 transformed = position * aScale + aOffset;
+    vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+    vNormal = normalize(normalMatrix * normal);
+    vViewDir = normalize(-mvPosition.xyz);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
 
-void main(){
-  // derivative-based normal for a soft directional shade
-  vec3 n = normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)));
-  float light = clamp(dot(n, normalize(vec3(0.35, 0.55, 0.75))), 0.0, 1.0);
+export const nodeFragment = /* glsl */ `
+  precision highp float;
+  varying float vActivity;
+  varying vec3 vColor;
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  uniform vec3 uFill;
+  uniform vec3 uPaper;
+  uniform vec3 uAccent;
+  uniform vec3 uHot;
+  uniform float uPing;
 
-  // normalised elevation drives a faint banded fill
-  float hn = clamp(vHeight * 0.12 + 0.5, 0.0, 1.0);
-  vec3 fill = mix(uLow, uHigh, hn);
-  fill *= 0.5 + 0.5 * light;
+  void main() {
+    float ndv = max(dot(normalize(vNormal), normalize(vViewDir)), 0.0);
+    float fresnel = pow(1.0 - ndv, 2.0);
+    // Ink-drawn sphere: shaded core, edges dissolving into the paper.
+    vec3 col = uFill * (0.72 + ndv * 0.5);
+    // Activity floods the node with orange.
+    float act = clamp(vActivity, 0.0, 1.0);
+    col = mix(col, mix(uAccent, uHot, uPing), act * 0.9);
+    col = mix(col, uPaper, fresnel * 0.4);
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
 
-  vec3 col = uBg;
-  col = mix(col, fill, 0.16);
+export const glowVertex = /* glsl */ `
+  attribute vec3 aOffset;
+  attribute float aScale;
+  attribute float aActivity;
+  varying float vActivity;
+  varying vec2 vUv;
 
-  float minorLine = contour(vHeight, uMinorSpacing);
-  float majorLine = contour(vHeight, uMajorSpacing);
+  void main() {
+    vActivity = aActivity;
+    vUv = uv;
+    // View-space billboard: translate to node centre, then offset the quad
+    // corner in view space so it always faces the camera.
+    vec4 mvPosition = modelViewMatrix * vec4(aOffset, 1.0);
+    mvPosition.xy += position.xy * (0.9 + aScale * 0.6);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
 
-  // intermediate (thin) contours
-  col += uContourMinor * minorLine * 0.30;
-  // index (bold) contours
-  col += uContour * majorLine * 0.95;
+export const glowFragment = /* glsl */ `
+  precision highp float;
+  varying float vActivity;
+  varying vec2 vUv;
+  uniform vec3 uAccent;
+  uniform vec3 uHot;
+  uniform float uPing;
 
-  // a survey scan band sweeping across the terrain, charging the lines it crosses
-  float scan = exp(-pow((vWorldPos.y - uScanPos) * 0.18, 2.0));
-  col += uAccent * majorLine * scan * 1.1;
-  col += uAccent * minorLine * scan * 0.35;
-  col += uAccent * scan * 0.015;
+  void main() {
+    float d = length(vUv * 2.0 - 1.0);
+    float falloff = pow(max(1.0 - d, 0.0), 2.4);
+    vec3 col = mix(uAccent, uHot, uPing);
+    // Normal blending on paper: a soft orange wash, not a glow.
+    gl_FragColor = vec4(col, falloff * vActivity * 0.5);
+  }
+`;
 
-  // localised colour change around the cursor (map only) — recolours the
-  // contour lines toward the cursor colour with a soft surrounding glow
-  float cd = distance(vObjXY, uMouseWorld);
-  float aura = exp(-cd * cd * 0.012);
-  col = mix(col, uCursorColor, aura * (majorLine * 0.95 + minorLine * 0.45));
-  col += uCursorColor * aura * 0.05;
+export const edgeVertex = /* glsl */ `
+  attribute float aActivity;
+  varying float vActivity;
+  void main() {
+    vActivity = aActivity;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
 
-  // distance fog dissolves far terrain into the page background
-  float fog = smoothstep(uFogNear, uFogFar, vFogDepth);
-  col = mix(col, uBg, fog);
+export const edgeFragment = /* glsl */ `
+  precision highp float;
+  varying float vActivity;
+  uniform vec3 uDim;
+  uniform vec3 uAccent;
+  uniform float uLoad;
 
-  // intro reveal fades the field up from the background
-  col = mix(uBg, col, clamp(uReveal, 0.0, 1.0));
+  void main() {
+    float a = clamp(vActivity, 0.0, 1.0);
+    vec3 col = mix(uDim, uAccent, a);
+    float alpha = 0.4 + a * 0.55 + uLoad * 0.08;
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
 
-  gl_FragColor = vec4(col, uOpacity);
-}
+export const packetVertex = /* glsl */ `
+  attribute vec3 aFrom;
+  attribute vec3 aTo;
+  attribute float aBirth;
+  attribute float aSpeed;
+  attribute float aSeed;
+  varying float vSeed;
+  varying float vFade;
+  uniform float uTime;
+  uniform float uLoad;
+  uniform float uPixelScale;
+  uniform float uAlive;
+  uniform float uPacketSpeed;
+
+  void main() {
+    vSeed = aSeed;
+    // Must match the CPU reroute math in ControlPlaneScene exactly.
+    float phase = fract((uTime - aBirth) * aSpeed * uPacketSpeed * (1.0 + uLoad * 1.6));
+    // Packets above the alive fraction park at their source, invisible.
+    float alive = step(aSeed, uAlive);
+    vFade = alive * (0.55 + 0.45 * sin(phase * 3.14159));
+    vec3 p = mix(aFrom, aTo, phase);
+    vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+    float size = (0.075 + aSeed * 0.05) * (1.0 + uLoad * 0.5);
+    gl_PointSize = size * uPixelScale / max(-mvPosition.z, 0.1);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+export const packetFragment = /* glsl */ `
+  precision highp float;
+  varying float vSeed;
+  varying float vFade;
+  uniform vec3 uAccent;
+  uniform vec3 uHot;
+  uniform float uPing;
+
+  void main() {
+    vec2 pc = gl_PointCoord * 2.0 - 1.0;
+    float d = length(pc);
+    float falloff = pow(max(1.0 - d, 0.0), 2.0);
+    vec3 col = mix(uAccent, uHot, clamp(uPing + vSeed * 0.15 - 0.1, 0.0, 1.0));
+    gl_FragColor = vec4(col, falloff * vFade);
+  }
 `;

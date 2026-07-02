@@ -1,22 +1,21 @@
 {
-  "name": "munim-ahmad-portfolio",
+  "name": "munim-ahmad-portfolio-v2",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Topographic survey — the portfolio of Munim Ahmad, Full-Stack AI Engineer.",
+  "description": "Portfolio of Munim Ahmad — Full-Stack AI Engineer.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
-    "@types/three": "^0.171.0",
-    "typescript": "^5.6.3",
+    "@types/three": "^0.182.0",
+    "typescript": "^5.9.3",
     "vite": "^8.0.16"
   },
   "dependencies": {
-    "gsap": "^3.12.5",
-    "lenis": "^1.1.18",
-    "three": "^0.171.0"
+    "gsap": "^3.13.0",
+    "three": "^0.182.0"
   }
 }

@@ -1,13 +1,11 @@
 import { defineConfig } from "vite";
 
-// Base path note: when deploying to GitHub Pages under /<repo>/, set
-// `base: "/portfolio/"`. For root-domain / Vercel / Netlify hosting, "/" is correct.
 export default defineConfig({
-  base: "/",
+  server: {
+    port: 5174,
+  },
   build: {
-    target: "es2020",
-    cssMinify: true,
-    sourcemap: false,
-    chunkSizeWarningLimit: 750,
+    target: "es2022",
+    chunkSizeWarningLimit: 900,
   },
 });

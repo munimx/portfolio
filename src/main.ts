@@ -1,49 +1,45 @@
 import "./styles/main.css";
+import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ControlPlaneScene } from "./webgl/ControlPlaneScene";
+import { Hud } from "./ui/hud";
 import { renderApp } from "./dom/render";
-import { TerrainScene } from "./webgl/TerrainScene";
-import { initCursor } from "./ui/cursor";
-import { buildHud } from "./ui/hud";
-import { runPreloader } from "./ui/preloader";
-import { initScroll, initAnchors } from "./ui/scroll";
-import { initAnimations } from "./ui/animations";
-import { initClipboard } from "./ui/clipboard";
-import { initColorCycle } from "./ui/colorCycle";
+import { initChoreography, initInteractions, initPerfGovernor } from "./ui/animations";
 
-const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canvas = document.createElement("canvas");
+canvas.className = "webgl";
+canvas.setAttribute("aria-hidden", "true");
+document.body.prepend(canvas);
 
-// 1. Content
-const root = document.getElementById("content") as HTMLElement;
-renderApp(root);
+// The site must remain a complete, readable document even when WebGL is
+// unavailable (hardware acceleration off, restrictive browsers).
+let scene: ControlPlaneScene | null = null;
+try {
+  scene = new ControlPlaneScene(canvas);
+} catch {
+  canvas.remove();
+  document.body.classList.add("no-webgl");
+}
 
-// 2. Chrome + cursor
-const hud = buildHud();
-initCursor();
-initClipboard();
-
-// 3. Topographic terrain
-const canvas = document.getElementById("gl") as HTMLCanvasElement;
-const terrain = new TerrainScene(canvas);
-if (!terrain.supported) document.body.classList.add("no-webgl");
-terrain.start();
-
-// Loop the accent hue through the palette (terrain + UI in sync).
-initColorCycle(terrain, reduced);
-
-// 4. Smooth scroll + anchors
-const lenis = initScroll(reduced);
-initAnchors(lenis, reduced);
-
-// 5. Choreography
-const intro = initAnimations({ terrain, hud, reduced });
-
-// Keep ScrollTrigger honest once fonts / images settle.
-const refresh = () => ScrollTrigger.refresh();
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
-window.addEventListener("load", refresh);
-
-// 6. Boot
-runPreloader(reduced).then(() => {
-  terrain.setReveal(1);
-  intro.playIntro();
+renderApp(document.getElementById("app")!, {
+  nodes: scene?.topo.count ?? 0,
+  edges: scene?.topo.edges.length ?? 0,
 });
+
+if (scene) {
+  const hud = new Hud();
+  const boot = initChoreography(scene, hud);
+  initInteractions(scene, hud);
+  initPerfGovernor(scene, hud);
+
+  if (import.meta.env.DEV) {
+    // Deterministic driving hooks for headless verification.
+    (window as unknown as Record<string, unknown>).__cp = { scene, boot, hud, gsap, ScrollTrigger };
+  }
+
+  const frame = () => {
+    scene!.update();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
