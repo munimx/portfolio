@@ -3,12 +3,14 @@
   publish = "dist"
 
 [build.environment]
-  # Pinned >= 22.12 so Vite 8's engine check passes (the "22" alias can
-  # resolve to an older 22.x on the build image and fail the build).
-  NODE_VERSION = "22.12.0"
-  # This is a public, static portfolio with no secrets or env vars; Netlify's
-  # secret scanner otherwise false-positives on high-entropy strings inside
-  # the minified Three.js bundle and fails the deploy.
+  NODE_VERSION = "22"
+  # REQUIRED: this site/team has Netlify's Next.js Runtime enabled. Without
+  # this skip flag the plugin runs on every build, finds no Next.js app, and
+  # fails the deploy with exit code 2. (The previous site's netlify.toml had
+  # this flag for the same reason; it was dropped in the rebuild.)
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+  # Public, secret-free static site; avoids secret-scanner false positives on
+  # the minified vendor bundle.
   SECRETS_SCAN_ENABLED = "false"
 
 [[headers]]
