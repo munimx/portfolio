@@ -6,7 +6,8 @@
   "description": "Portfolio of Munim Ahmad — Full-Stack AI Engineer.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
     "preview": "vite preview"
   },
   "devDependencies": {
