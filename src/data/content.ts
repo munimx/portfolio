@@ -49,6 +49,7 @@ export const identity = {
   email: "munimahmad2@gmail.com",
   phone: "+92 316 4086827",
   site: "munimahmad.me",
+  resume: "/munim-ahmad-resume.pdf",
   profile:
     "Full-Stack AI Engineer specializing in developer platforms, cloud infrastructure, and large language model optimization. Proven track record of reducing inference latency by 65%, architecting production-grade RAG pipelines, and shipping open-source tools using TypeScript, Python, and cloud-native ecosystems.",
 };

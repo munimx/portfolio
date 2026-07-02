@@ -582,6 +582,37 @@ a {
   content: " ✓ copied";
 }
 
+.contact__resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 2rem;
+  padding: 0.7rem 1.3rem;
+  border: 1px solid var(--orange-deep);
+  border-radius: 999px;
+  color: var(--orange-deep);
+  font-weight: 500;
+  transition: background 0.25s, color 0.25s;
+}
+
+.contact__resume:hover,
+.contact__resume:focus-visible {
+  background: var(--orange-deep);
+  color: var(--paper);
+}
+
+.contact__resume-arrow {
+  font-size: 0.95em;
+}
+
+.contact__resume-meta {
+  font-size: 0.7rem;
+  opacity: 0.65;
+  border-left: 1px solid currentColor;
+  padding-left: 0.6rem;
+  margin-left: 0.15rem;
+}
+
 /* ------------------------------------------------ hud + colophon */
 .hud {
   position: fixed;

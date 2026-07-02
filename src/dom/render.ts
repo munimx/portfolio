@@ -32,6 +32,7 @@ export function renderApp(root: HTMLElement, sceneStats: { nodes: number; edges:
         <a href="#experience" data-nav-link="2">experience</a>
         <a href="#projects" data-nav-link="3">projects</a>
         <a href="#skills" data-nav-link="6">skills</a>
+        <a href="${identity.resume}" download class="nav__resume">résumé <span aria-hidden="true">↓</span></a>
         <a href="#contact" data-nav-link="7" class="nav__cta">contact</a>
       </nav>
     </header>
@@ -172,6 +173,11 @@ export function renderApp(root: HTMLElement, sceneStats: { nodes: number; edges:
               )
               .join("")}
           </ul>
+          <a class="contact__resume" href="${identity.resume}" download data-reveal>
+            <span class="contact__resume-arrow mono" aria-hidden="true">↓</span>
+            <span>Download résumé</span>
+            <span class="contact__resume-meta mono">PDF</span>
+          </a>
         </div>
       </section>
     </main>
