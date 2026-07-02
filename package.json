@@ -13,7 +13,7 @@
   "devDependencies": {
     "@types/three": "^0.182.0",
     "typescript": "^5.9.3",
-    "vite": "^8.0.16"
+    "vite": "^7.1.5"
   },
   "dependencies": {
     "gsap": "^3.13.0",
