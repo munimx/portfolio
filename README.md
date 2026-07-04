@@ -1,92 +1,49 @@
-# Munim Ahmad — Topographic Portfolio
+# munimahmad.me — "The Control Plane"
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/737db415-7b22-4fda-9d74-60be85f21683/deploy-status)](https://app.netlify.com/projects/amazing-figolla-9ba8cc/deploys)
+Personal portfolio of **Munim Ahmad**, Full-Stack AI Engineer.
 
-Interactive portfolio for **Munim Ahmad**, a Full-Stack AI Engineer building developer platforms, cloud infrastructure, AI systems, analytics workflows, and open-source tooling.
-
-Live at **[munimahmad.me](https://munimahmad.me)**.
-
-## Concept
-
-The portfolio is designed as a digital topographic survey. A WebGL terrain sits behind the content, with contour lines, station-style navigation, elevation readouts, coordinate HUD details, and project schematics that feel like engineering drawings.
-
-The result is intentionally not a template: it is a bespoke single-page experience for AI infrastructure, RAG pipelines, semantic caching, Power BI analytics, and developer tooling work.
-
-## Highlights
-
-- Real-time Three.js terrain with custom GLSL displacement, contour isolines, cursor influence, scanlines, fog, and scroll-driven camera motion.
-- Editorial DOM rendering from a typed content source in `src/data/content.ts`.
-- GSAP choreography for the loader, project reveals, schematic drawing, magnetic buttons, and section transitions.
-- Lenis smooth scrolling synced with ScrollTrigger.
-- Reduced-motion fallback, no-script fallback, WebGL fallback styling, and static metadata for crawlers.
-- Netlify-first deployment with immutable asset caching, security headers, sitemap, robots file, and custom-domain canonical URLs.
+A single-page, scroll-driven site built on one persistent WebGL scene: a node-and-edge
+control plane that re-orchestrates itself into a new topology for every section
+(service mesh → pipeline → deploy column → cache hub → tunnel → registry → single
+endpoint). Clicking, tapping, or pressing **P** routes a real breadth-first-search
+"ping" through the graph and logs it to the terminal HUD — nothing on screen is canned.
 
 ## Stack
 
-- Vite
-- TypeScript
-- Three.js
-- GSAP + ScrollTrigger
-- Lenis
-- Netlify
+- [Three.js](https://threejs.org/) — one scene, 5 draw calls, no lights or postprocessing
+- [GSAP](https://gsap.com/) + ScrollTrigger — boot sequence, reveals, scroll → scene coupling
+- [Vite](https://vitejs.dev/) + TypeScript — no framework
 
-## Local Development
+## Develop
 
 ```bash
 npm install
-npm run dev
-```
-
-The development server runs at `http://localhost:5173`.
-
-## Production Build
-
-```bash
-npm run build
+npm run dev      # http://localhost:5174
+npm run build    # type-check + production build to dist/
 npm run preview
 ```
 
-The static bundle is emitted to `dist/`.
-
 ## Deploy
 
-This repository is configured for Netlify:
+Continuously deployed to [Netlify](https://www.netlify.com/) from `main`
+(`netlify.toml`: `npm run build` → `dist`).
 
-```toml
-[build]
-  command = "npm run build"
-  publish = "dist"
+## Structure
+
 ```
-
-Production deploys serve the site at [munimahmad.me](https://munimahmad.me).
-
-## Project Map
-
-```text
-index.html              App shell, metadata, loader, WebGL canvas, fallback markup
-netlify.toml            Netlify build, headers, and cache policy
-public/
-  headshot.jpg          Portrait asset
-  munim-ahmad-resume.pdf
-  robots.txt
-  sitemap.xml
 src/
-  main.ts               Runtime orchestrator
-  data/content.ts       Typed portfolio content
-  dom/render.ts         Section rendering
-  dom/schematics.ts     Project schematic SVG generation
-  styles/main.css       Visual system and responsive layout
-  ui/                   Loader, scroll, HUD, cursor, clipboard, animation modules
-  webgl/                Terrain scene and shaders
+  data/content.ts          canonical résumé content (single source of truth)
+  dom/render.ts            renders the document from content.ts
+  webgl/
+    ControlPlaneScene.ts   the scene: nodes, edges, packets, per-frame loop
+    topology.ts            graph + the 8 per-section layouts, BFS routing
+    shaders.ts             GLSL for every pass
+  ui/
+    animations.ts          GSAP choreography, ping/copy interactions, FPS governor
+    hud.ts                 observable-log HUD
+  styles/main.css          ink-on-paper theme
 ```
 
-## Content Source
-
-Most public-facing copy lives in `src/data/content.ts`, including profile details, project entries, experience, skill groups, and contact rows. Update that file first when changing portfolio content.
-
-## Accessibility
-
-- Honors `prefers-reduced-motion`.
-- Keeps semantic fallback content available in `noscript`.
-- Uses external links with safe `rel` attributes.
-- Serves résumé and contact links directly from the production domain.
+Accessibility: honors `prefers-reduced-motion` (the scene freezes to a static
+schematic), keeps all content in the accessibility tree, and remains a complete,
+readable document if WebGL is unavailable.
