@@ -1,33 +1,290 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Munim Ahmad — Full-Stack AI Engineer</title>
-    <meta
-      name="description"
-      content="Munim Ahmad — Full-Stack AI Engineer building developer platforms, cloud infrastructure, AI systems, analytics workflows, RAG/NL-to-SQL pipelines, and LLM optimization tooling."
-    />
-    <meta property="og:title" content="Munim Ahmad — Full-Stack AI Engineer" />
-    <meta
-      property="og:description"
-      content="I build the systems other systems run on: AI systems, deployment platforms, analytics workflows, and LLM optimization tooling."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#f6f0e7" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f0764a'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23c14a1e' stroke-opacity='0.5' stroke-width='1.5'/%3E%3C/svg%3E"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Munim Ahmad® — Full-Stack AI Engineer</title>
+  <meta name="description" content="Portfolio of Munim Ahmad — Full-Stack AI Engineer building developer platforms, cloud infrastructure and AI systems that survive contact with production." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d7ff3f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Preloader -->
+  <div class="preloader" id="preloader">
+    <div class="preloader-inner">
+      <div class="preloader-logo">MUNIM AHMAD<sup>®</sup></div>
+      <div class="preloader-tag mono">FULL-STACK AI ENGINEER</div>
+    </div>
+    <div class="preloader-count mono"><span id="load-num">000</span></div>
+  </div>
+
+  <!-- WebGL -->
+  <canvas id="webgl"></canvas>
+
+  <!-- Chrome -->
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a href="#top" class="nav-logo magnetic" data-hover>MUNIM AHMAD<sup>®</sup></a>
+    <nav class="nav-links mono" aria-label="Primary">
+      <a href="#manifesto" data-hover>About</a>
+      <a href="#showcase" data-hover>Work</a>
+      <a href="#criteria" data-hover>The Stack</a>
+    </nav>
+    <a href="#footer" class="btn btn-ghost mono magnetic" data-hover>Contact</a>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <p class="hero-eyebrow mono reveal-fade">MUNIM AHMAD — LAHORE, PAKISTAN</p>
+      <h1 class="hero-title">
+        <span class="line"><span class="line-inner">I build AI</span></span>
+        <span class="line"><span class="line-inner">that <em>ships.</em></span></span>
+      </h1>
+      <div class="hero-foot">
+        <p class="hero-sub reveal-fade">
+          Full-Stack AI Engineer building developer platforms, cloud
+          infrastructure and AI systems that survive contact with production.
+        </p>
+        <div class="hero-cta reveal-fade">
+          <a href="#showcase" class="btn btn-accent mono magnetic" data-hover>Explore work</a>
+          <button type="button" class="btn btn-ghost mono magnetic" data-hover data-contact-open>Get in touch</button>
+        </div>
+      </div>
+      <div class="scroll-hint mono reveal-fade" aria-hidden="true">
+        <span>SCROLL</span>
+        <span class="scroll-hint-line"></span>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track mono">
+        <span>RAG PIPELINES ✦ LLM OPTIMIZATION ✦ DEPLOY-AS-A-SERVICE ✦ DISTRIBUTED SYSTEMS ✦ OPEN SOURCE ✦ TYPESCRIPT + PYTHON ✦&nbsp;</span><span>RAG PIPELINES ✦ LLM OPTIMIZATION ✦ DEPLOY-AS-A-SERVICE ✦ DISTRIBUTED SYSTEMS ✦ OPEN SOURCE ✦ TYPESCRIPT + PYTHON ✦&nbsp;</span><span>RAG PIPELINES ✦ LLM OPTIMIZATION ✦ DEPLOY-AS-A-SERVICE ✦ DISTRIBUTED SYSTEMS ✦ OPEN SOURCE ✦ TYPESCRIPT + PYTHON ✦&nbsp;</span><span>RAG PIPELINES ✦ LLM OPTIMIZATION ✦ DEPLOY-AS-A-SERVICE ✦ DISTRIBUTED SYSTEMS ✦ OPEN SOURCE ✦ TYPESCRIPT + PYTHON ✦&nbsp;</span>
+      </div>
+    </div>
+
+    <!-- MANIFESTO -->
+    <section class="manifesto section" id="manifesto">
+      <p class="section-label mono">ABOUT — 01</p>
+      <p class="manifesto-text" data-split>
+        I don't ship demos. I ship systems — RAG pipelines answering 500+
+        queries a day, inference cut by 65%, platforms that deploy
+        themselves. Production is the only benchmark that counts.
+      </p>
+    </section>
+
+    <!-- SHOWCASE -->
+    <section class="showcase" id="showcase">
+      <div class="showcase-head">
+        <p class="section-label mono">SELECTED WORK — 02</p>
+        <p class="showcase-hint mono" aria-hidden="true">DRAG THE TIMELINE / KEEP SCROLLING</p>
+      </div>
+      <div class="showcase-track" id="showcase-track">
+        <a class="card" href="https://tryliftoff.tech" target="_blank" rel="noopener noreferrer" data-hover>
+          <div class="card-art art-1">
+            <img class="card-art-img" src="/liftoff.jpg" alt="Liftoff — deploy to your own cloud" loading="lazy" />
+          </div>
+          <div class="card-meta">
+            <div>
+              <h3 class="card-title">Liftoff</h3>
+              <p class="card-studio mono">DEPLOY-AS-A-SERVICE — PULUMI × NEXT.JS</p>
+            </div>
+            <span class="card-score mono">2025</span>
+          </div>
+          <p class="card-desc">
+            Multi-tenant deployment platform that provisions infrastructure into
+            user-owned DigitalOcean accounts via Pulumi — Next.js + NestJS control
+            plane, encrypted credentials, BullMQ queues and live Socket.io deploy logs.
+          </p>
+        </a>
+        <a class="card" href="https://recallm.dev" target="_blank" rel="noopener noreferrer" data-hover>
+          <div class="card-art art-3">
+            <img class="card-art-img" src="/recallm.jpg" alt="Recallm — semantic cache for LLM apps" loading="lazy" />
+          </div>
+          <div class="card-meta">
+            <div>
+              <h3 class="card-title">Recallm</h3>
+              <p class="card-studio mono">SEMANTIC LLM CACHE — PIP INSTALL RECALLM</p>
+            </div>
+            <span class="card-score mono">2026</span>
+          </div>
+          <p class="card-desc">
+            Open-source Python package that adds semantic caching to any
+            OpenAI-compatible client — ONNX embeddings, sub-10ms cache lookups,
+            cutting LLM costs 40–70% on FAQ-style workloads.
+          </p>
+        </a>
+        <a class="card" href="https://snag-web-five.vercel.app" target="_blank" rel="noopener noreferrer" data-hover>
+          <div class="card-art art-2">
+            <img class="card-art-img" src="/snag.jpg" alt="Snag — webhook infrastructure for developers" loading="lazy" />
+          </div>
+          <div class="card-meta">
+            <div>
+              <h3 class="card-title">Snag</h3>
+              <p class="card-studio mono">WEBHOOK INSPECTOR — OSS + MCP</p>
+            </div>
+            <span class="card-score mono">2026</span>
+          </div>
+          <p class="card-desc">
+            Open-source webhook inspector — hosted capture URLs, live request
+            console, CLI tunnel to localhost, replay, and an MCP bridge that lets
+            AI agents capture and replay webhooks directly.
+          </p>
+        </a>
+        <a class="card card-cta card-artist magnetic" href="https://github.com/munimx" target="_blank" rel="noopener noreferrer" data-hover aria-label="Munim Ahmad — The Artist. Visit GitHub profile">
+          <span class="card-cta-text">The <em>Artist.</em></span>
+          <div class="artist-stage" aria-hidden="true">
+            <div class="artist-emblem" id="artist-emblem">
+              <div class="emblem-face emblem-front">
+                <img src="/artist.png" alt="" draggable="false" />
+              </div>
+              <div class="emblem-face emblem-back">
+                <img src="/artist.png" alt="" draggable="false" />
+                <span class="emblem-goat">GOAT</span>
+              </div>
+            </div>
+          </div>
+          <span class="card-cta-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- CRITERIA -->
+    <section class="criteria section" id="criteria">
+      <p class="section-label mono">THE STACK — 03</p>
+      <h2 class="criteria-title">One engineer.<br /><em>Every layer.</em></h2>
+      <div class="criteria-list">
+        <div class="criteria-row" data-value="95">
+          <span class="criteria-name">AI / ML</span>
+          <div class="criteria-bar"><div class="criteria-fill"></div></div>
+          <span class="criteria-num mono">0%</span>
+        </div>
+        <div class="criteria-row" data-value="92">
+          <span class="criteria-name">Full-Stack</span>
+          <div class="criteria-bar"><div class="criteria-fill"></div></div>
+          <span class="criteria-num mono">0%</span>
+        </div>
+        <div class="criteria-row" data-value="88">
+          <span class="criteria-name">Data &amp; Cloud</span>
+          <div class="criteria-bar"><div class="criteria-fill"></div></div>
+          <span class="criteria-num mono">0%</span>
+        </div>
+        <div class="criteria-row criteria-row-langs">
+          <span class="criteria-name">Languages</span>
+          <div class="criteria-langs mono">
+            <span>TypeScript</span>
+            <span>JavaScript</span>
+            <span>Python</span>
+            <span>C#</span>
+            <span>C</span>
+            <span>C++</span>
+            <span>SQL</span>
+            <span>Postgres</span>
+            <span>MERN</span>
+            <span>MEAN</span>
+          </div>
+          <span class="criteria-num mono">FLUENT</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats section" id="stats">
+      <p class="section-label mono">IN NUMBERS — 04</p>
+      <div class="stats-grid">
+        <div class="stat">
+          <span class="stat-num" data-count="65" data-suffix="%">0</span>
+          <span class="stat-label mono">INFERENCE LATENCY CUT</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="500" data-suffix="+">0</span>
+          <span class="stat-label mono">DAILY QUERIES SERVED</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="98" data-suffix="%">0</span>
+          <span class="stat-label mono">PIPELINE UPTIME</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="80000" data-suffix="+">0</span>
+          <span class="stat-label mono">BI RECORDS MODELED</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer" id="footer">
+      <p class="footer-eyebrow mono">BUILDING SOMETHING?</p>
+      <h2 class="footer-title">
+        <span class="line"><span class="line-inner">Let's <em>build.</em></span></span>
+      </h2>
+      <div class="footer-cta">
+        <button type="button" class="btn btn-accent btn-big mono magnetic" data-hover data-contact-open>Get in touch</button>
+        <a href="/munim-ahmad-resume.pdf" download="Munim-Ahmad-Resume.pdf" class="btn btn-ghost btn-big mono magnetic" data-hover>Download résumé ↓</a>
+      </div>
+      <div class="footer-meta mono">
+        <span>© 2026 MUNIM AHMAD — LAHORE, PK</span>
+        <a href="https://github.com/munimx" target="_blank" rel="noopener noreferrer" data-hover>GITHUB ↗</a>
+        <a href="https://www.linkedin.com/in/munimahmad" target="_blank" rel="noopener noreferrer" data-hover>LINKEDIN ↗</a>
+        <a href="#top" data-hover>BACK TO TOP ↑</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Contact modal -->
+  <div class="contact-modal" id="contact-modal" aria-hidden="true">
+    <div class="contact-backdrop" data-contact-close></div>
+    <div class="contact-panel" role="dialog" aria-modal="true" aria-label="Contact Munim Ahmad">
+      <button type="button" class="contact-close mono" data-contact-close data-hover aria-label="Close">CLOSE ✕</button>
+      <p class="section-label mono">SINGLE ENDPOINT</p>
+      <h3 class="contact-title">Let's <em>talk.</em></h3>
+      <div class="contact-rows">
+        <div class="contact-row">
+          <span class="contact-row-label mono">EMAIL</span>
+          <span class="contact-row-value">munimahmad2@gmail.com</span>
+          <button type="button" class="contact-copy mono" data-copy="munimahmad2@gmail.com" data-hover>COPY</button>
+        </div>
+        <div class="contact-row">
+          <span class="contact-row-label mono">PHONE</span>
+          <span class="contact-row-value">+92 316 4086827</span>
+          <button type="button" class="contact-copy mono" data-copy="+92 316 4086827" data-hover>COPY</button>
+        </div>
+      </div>
+      <form name="contact" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" class="contact-form" id="contact-form">
+        <input type="hidden" name="form-name" value="contact" />
+        <p class="hp-field" aria-hidden="true">
+          <label>Don't fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+        </p>
+        <div class="contact-fields">
+          <label class="contact-field">
+            <span class="mono">NAME</span>
+            <input type="text" name="name" required autocomplete="name" placeholder="Ada Lovelace" />
+          </label>
+          <label class="contact-field">
+            <span class="mono">EMAIL</span>
+            <input type="email" name="email" required autocomplete="email" placeholder="ada@example.com" />
+          </label>
+          <label class="contact-field contact-field-full">
+            <span class="mono">MESSAGE</span>
+            <textarea name="message" rows="4" required placeholder="Let's build something…"></textarea>
+          </label>
+        </div>
+        <div class="contact-form-foot">
+          <button type="submit" class="btn btn-accent mono magnetic" data-hover>Send message</button>
+          <p class="contact-status mono" id="contact-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
 </html>

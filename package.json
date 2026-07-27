@@ -1,22 +1,20 @@
 {
-  "name": "munim-ahmad-portfolio-v2",
+  "name": "munim-ahmad-portfolio",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "description": "Portfolio of Munim Ahmad — Full-Stack AI Engineer.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "typecheck": "tsc --noEmit",
     "preview": "vite preview"
-  },
-  "devDependencies": {
-    "@types/three": "^0.182.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.1.5"
   },
   "dependencies": {
     "gsap": "^3.13.0",
-    "three": "^0.182.0"
+    "lenis": "^1.3.4",
+    "three": "^0.177.0"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
   }
 }
